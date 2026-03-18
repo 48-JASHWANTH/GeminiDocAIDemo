@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Gemini Document AI Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #1a73e8; }
+    label { font-weight: bold; }
+    input, select, button { margin: 6px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+    button { background: #1a73e8; color: white; border: none; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #1558b0; }
+    pre { background: #f4f4f4; padding: 16px; border-radius: 4px; overflow-x: auto; }
+    .section { margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>📄 Gemini Document AI Demo</h1>
+
+  <div>
+    <label>Upload Document (PDF / PNG / JPEG)</label>
+    <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg"/>
+    <label>Document Type</label>
+    <select id="docType">
+      <option value="general">General</option>
+      <option value="insurance">Insurance</option>
+    </select>
+    <button onclick="uploadFile()">Upload &amp; Process</button>
+  </div>
+
+  <div class="section">
+    <label>Job ID</label>
+    <input type="text" id="jobIdInput" placeholder="Paste job ID here"/>
+    <button onclick="checkStatus()">Check Status</button>
+  </div>
+
+  <div class="section">
+    <label>Result</label>
+    <pre id="output">—</pre>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const file = document.getElementById('fileInput').files[0];
+      const docType = document.getElementById('docType').value;
+      if (!file) { alert('Please select a file'); return; }
+
+      const form = new FormData();
+      form.append('file', file);
+      form.append('docType', docType);
+
+      const res = await fetch('/api/documents/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+      if (data.jobId) document.getElementById('jobIdInput').value = data.jobId;
+    }
+
+    async function checkStatus() {
+      const jobId = document.getElementById('jobIdInput').value.trim();
+      if (!jobId) { alert('Enter a job ID'); return; }
+
+      const res = await fetch(`/api/documents/status/${jobId}`);
+      const data = await res.json();
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
